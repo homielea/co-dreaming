@@ -24,7 +24,11 @@ export default function DigestScreen() {
       : [];
     const all = [...selfOverlaps(space.id, mine), ...(partner ? pairOverlaps(space.id, mine, theirs) : [])];
     const visible = partner ? [...mine, ...theirs] : mine;
-    return { digest: buildDigest(space.id, visible, all, new Date()), overlaps: all };
+    // Recap the week of the most recent dream, so a Monday-morning capture of
+    // Sunday night's dream doesn't read as an empty week.
+    const latest = [...visible].sort((a, b) => b.dreamDate.localeCompare(a.dreamDate))[0];
+    const anchor = latest ? new Date(`${latest.dreamDate}T12:00:00`) : new Date();
+    return { digest: buildDigest(space.id, visible, all, anchor), overlaps: all };
   }, [space, currentUser, partner, dreams]);
 
   if (!currentUser || !space) return null;
