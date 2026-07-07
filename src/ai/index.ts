@@ -7,6 +7,12 @@ import { Dream, Tag } from '../types';
 // miss, but it cannot invent — silence beats a fabricated coincidence.
 
 const PROXY_BASE_URL: string | undefined = process.env.EXPO_PUBLIC_PROXY_URL;
+// Optional shared secret matching the proxy's PROXY_TOKEN. A build-time
+// env var, so it is a rotation handle, not a secret vault.
+const PROXY_TOKEN: string | undefined = process.env.EXPO_PUBLIC_PROXY_TOKEN;
+const authHeaders: Record<string, string> = PROXY_TOKEN
+  ? { Authorization: `Bearer ${PROXY_TOKEN}` }
+  : {};
 
 export function proxyConfigured(): boolean {
   return typeof PROXY_BASE_URL === 'string' && PROXY_BASE_URL.length > 0;
@@ -17,7 +23,7 @@ export async function extractTags(dream: Pick<Dream, 'id' | 'text'>): Promise<Ta
     try {
       const res = await fetch(`${PROXY_BASE_URL}/tags`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify({ text: dream.text }),
       });
       if (res.ok) {
@@ -37,7 +43,7 @@ export async function transcribeVoice(audioUri: string): Promise<string | null> 
     const blob = await (await fetch(audioUri)).blob();
     const form = new FormData();
     form.append('audio', blob, 'dream.webm');
-    const res = await fetch(`${PROXY_BASE_URL}/transcribe`, { method: 'POST', body: form });
+    const res = await fetch(`${PROXY_BASE_URL}/transcribe`, { method: 'POST', headers: authHeaders, body: form });
     if (!res.ok) return null;
     const data = (await res.json()) as { text: string };
     return data.text;
