@@ -46,7 +46,9 @@ export default function Welcome() {
               { backgroundColor: a.value },
               accent === a.value && styles.swatchActive,
             ]}
+            accessibilityRole="button"
             accessibilityLabel={`accent ${a.name}`}
+            accessibilityState={{ selected: accent === a.value }}
           />
         ))}
       </View>

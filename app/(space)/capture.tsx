@@ -88,6 +88,7 @@ export default function Capture() {
 
       <TextInput
         style={styles.input}
+        accessibilityLabel="Your dream, in whatever words are left"
         placeholder="We were in a house that was also a ship…"
         placeholderTextColor={colors.soft}
         value={text}
@@ -110,6 +111,7 @@ export default function Capture() {
           </Caption>
         </View>
         <Switch
+          accessibilityLabel="Share this dream in the shared pages"
           value={shareIt}
           onValueChange={setShareIt}
           trackColor={{ true: colors.amberDeep, false: colors.border }}
